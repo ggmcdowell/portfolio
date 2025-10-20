@@ -6,23 +6,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a minimalist game developer portfolio website showcasing work through full-screen images with smooth scrolling and lazy loading. Built with vanilla JavaScript using modern browser features - no framework dependencies.
 
+**Current Status:** 122 portfolio sections featuring game development work including Unity projects, ZBrush sculpts, World of Warcraft assets, and environment design.
+
 ## Architecture
 
 ### Core Components
 
-**Lazy Loading System** (script.js:7-48)
+**Lazy Loading System** (script.js:18-55)
 - Intersection Observer monitors image visibility with 100px rootMargin for preloading
 - Two-stage loading: placeholder spinner → image load → fade-in animation
-- Preloads next image when current section reaches 50% visibility threshold
-- First image bypasses lazy loading for immediate visual impact (script.js:109-116)
+- Preloads next image when current section reaches 50% visibility threshold (script.js:70-78)
+- First image bypasses lazy loading for immediate visual impact (script.js:120-127)
 
 **Navigation & Scrolling**
 - CSS scroll-snap for precise full-screen section alignment (style.css:9)
+- Indicator dots generated dynamically from sections array (script.js:7-13)
 - Dual observation system:
   - Image observer for lazy loading (rootMargin: 100px)
   - Section observer for visibility tracking (threshold: 0.5)
-- Debounced scroll handler with 50ms timeout for indicator updates (script.js:94-107)
-- Click-to-navigate dot indicators with smooth scrolling (script.js:88-92)
+- Debounced scroll handler with 50ms timeout for indicator updates (script.js:105-118)
+- Click-to-navigate dot indicators with smooth scrolling (script.js:99-103)
 
 **Visual Hierarchy**
 - Fixed header positioning (60px left, 40px top)
@@ -42,21 +45,19 @@ No build process - open `index.html` directly in browser for development.
 
 ## Adding Portfolio Items
 
-1. Add image as `images/project-XX.jpg` (maintain sequential numbering)
-2. Insert new section in index.html:
+1. Add image to `images/` folder
+2. Insert new section in index.html before closing `</main>` tag:
    ```html
    <section class="portfolio-section" data-index="X">
-       <img data-src="images/project-XX.jpg" alt="Project Name" class="portfolio-image">
+       <img data-src="images/your-image.jpg" alt="Project Name" class="portfolio-image">
        <div class="image-overlay">
            <h2 class="project-title">Project Name</h2>
            <p class="project-description">Brief description</p>
        </div>
    </section>
    ```
-3. Add corresponding indicator dot:
-   ```html
-   <div class="indicator-dot" data-section="X"></div>
-   ```
+3. Update `data-index` to next sequential number (currently 0-121)
+4. **Note:** Indicator dots are automatically generated - no manual addition needed
 
 ## Responsive Behavior
 
