@@ -1,130 +1,60 @@
 document.addEventListener('DOMContentLoaded', function() {
-    const sections = document.querySelectorAll('.portfolio-section');
-    const images = document.querySelectorAll('.portfolio-image');
-    const indicatorContainer = document.querySelector('.scroll-indicator');
-    
-    // Dynamically create indicator dots for all sections
-    sections.forEach((section, index) => {
-        const dot = document.createElement('div');
-        dot.className = 'indicator-dot';
-        if (index === 0) dot.classList.add('active');
-        dot.setAttribute('data-section', index);
-        indicatorContainer.appendChild(dot);
-    });
-    
-    const indicators = document.querySelectorAll('.indicator-dot');
-    let currentSection = 0;
+    // Navigation
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const pages = document.querySelectorAll('.page');
 
-    const imageObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                const src = img.getAttribute('data-src');
-                
-                if (src && !img.src) {
-                    const loadingPlaceholder = document.createElement('div');
-                    loadingPlaceholder.className = 'loading-placeholder';
-                    img.parentElement.appendChild(loadingPlaceholder);
-                    
-                    img.classList.add('loading');
-                    
-                    const tempImg = new Image();
-                    tempImg.onload = function() {
-                        img.src = src;
-                        img.classList.remove('loading');
-                        img.classList.add('loaded');
-                        
-                        if (loadingPlaceholder.parentElement) {
-                            loadingPlaceholder.remove();
-                        }
-                    };
-                    tempImg.onerror = function() {
-                        console.error('Failed to load image:', src);
-                        if (loadingPlaceholder.parentElement) {
-                            loadingPlaceholder.remove();
-                        }
-                    };
-                    tempImg.src = src;
+    navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pageId = btn.getAttribute('data-page');
+
+            // Update active button
+            navButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Show selected page
+            pages.forEach(page => {
+                page.classList.remove('active');
+                if (page.id === pageId) {
+                    page.classList.add('active');
                 }
-                
-                observer.unobserve(img);
+            });
+        });
+    });
+
+    // Image Modal
+    const modal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalClose = document.querySelector('.modal-close');
+    const gridItems = document.querySelectorAll('.grid-item');
+
+    gridItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const fullSrc = item.getAttribute('data-full');
+            if (fullSrc) {
+                modalImage.src = fullSrc;
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
             }
         });
-    }, {
-        rootMargin: '100px'
     });
 
-    images.forEach(img => {
-        imageObserver.observe(img);
-    });
-
-    const sectionObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                
-                const index = parseInt(entry.target.getAttribute('data-index'));
-                currentSection = index;
-                updateIndicators(index);
-                
-                const nextIndex = index + 1;
-                if (nextIndex < images.length) {
-                    const nextImg = images[nextIndex];
-                    const nextSrc = nextImg.getAttribute('data-src');
-                    if (nextSrc && !nextImg.src) {
-                        const preloadImg = new Image();
-                        preloadImg.src = nextSrc;
-                    }
-                }
-            }
-        });
-    }, {
-        threshold: 0.5
-    });
-
-    sections.forEach(section => {
-        sectionObserver.observe(section);
-    });
-
-    function updateIndicators(activeIndex) {
-        indicators.forEach((dot, index) => {
-            if (index === activeIndex) {
-                dot.classList.add('active');
-            } else {
-                dot.classList.remove('active');
-            }
-        });
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        modalImage.src = '';
     }
 
-    indicators.forEach((dot, index) => {
-        dot.addEventListener('click', () => {
-            sections[index].scrollIntoView({ behavior: 'smooth' });
-        });
-    });
+    modalClose.addEventListener('click', closeModal);
 
-    let scrollTimeout;
-    window.addEventListener('scroll', () => {
-        clearTimeout(scrollTimeout);
-        scrollTimeout = setTimeout(() => {
-            const scrollPosition = window.scrollY;
-            const windowHeight = window.innerHeight;
-            const newSection = Math.round(scrollPosition / windowHeight);
-            
-            if (newSection !== currentSection && newSection >= 0 && newSection < sections.length) {
-                currentSection = newSection;
-                updateIndicators(currentSection);
-            }
-        }, 50);
-    });
-
-    const firstImage = images[0];
-    if (firstImage) {
-        const firstSrc = firstImage.getAttribute('data-src');
-        if (firstSrc) {
-            firstImage.src = firstSrc;
-            firstImage.classList.add('loaded');
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
         }
-    }
-    
-    sections[0]?.classList.add('visible');
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+        }
+    });
 });
